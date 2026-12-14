@@ -1,30 +1,70 @@
-using System;
 using UnityEngine;
 
 public class Coins : MonoBehaviour
 {
+    [Header("Identificação")]
+    [SerializeField] private string idMoeda;
+
     [Header("Rotação")]
     [SerializeField] private float velocidadeRotacao = 90f;
 
+    [Header("Configuração da Moeda")]
+    [SerializeField] private int resistencia = 5;
+    [SerializeField] private int valor = 1;
+
+    private int vidaAtual;
+    private bool coletada;
+
+    public string IdMoeda => idMoeda;
+    public int Valor => valor;
+    public bool Coletada => coletada;
+
+    private void Awake()
+    {
+        vidaAtual = resistencia;
+    }
+
     private void Update()
     {
-        transform.Rotate(0f, velocidadeRotacao * Time.deltaTime, 0f);
+        transform.Rotate(
+            0f,
+            velocidadeRotacao * Time.deltaTime,
+            0f
+        );
     }
 
-    private void OnTriggerEnter(Collider collision)
+    public void ReceberDano()
     {
-        if (!collision.CompareTag("Player"))
+        if (coletada)
             return;
 
-        PlayerIdentifier playerID =
-            collision.GetComponent<PlayerIdentifier>();
+        vidaAtual--;
 
-        if (playerID == null)
-            return;
+        Debug.Log(
+            $"{gameObject.name} recebeu um tiro. " +
+            $"Resistência restante: {vidaAtual}"
+        );
 
-        PlayerOM.CoinAreCollected(playerID.ID);
-
-        Destroy(gameObject);
+        if (vidaAtual <= 0)
+        {
+            ColetarMoeda();
+        }
     }
-    
+
+    private void ColetarMoeda()
+    {
+        if (coletada)
+            return;
+
+        CoinManager.Instance.ColetarMoeda(this);
+    }
+
+    public void DefinirColetada(bool estado)
+    {
+        coletada = estado;
+        gameObject.SetActive(!estado);
+
+        if (!estado)
+            vidaAtual = resistencia;
+    }
 }

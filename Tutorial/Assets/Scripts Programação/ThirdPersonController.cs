@@ -16,7 +16,7 @@ namespace StarterAssets
         [Tooltip("Move speed of the character in m/s")]
         public float MoveSpeed = 2.0f;
 
-        private PlayerIdentifier playerID;
+       // private PlayerIdentifier playerID;
 
         [Tooltip("Sprint speed of the character in m/s")]
         public float SprintSpeed = 5.335f;
@@ -62,23 +62,23 @@ namespace StarterAssets
         [Tooltip("Trava a rotação horizontal da câmera atrás do Player")]
         public bool LockCameraRotation = false;
 
-        [Header("Robo")]
-        [SerializeField] private RoboData roboData;
-        [SerializeField] private SkinnedMeshRenderer roboRenderer;
+   //     [Header("Robo")]
+   //     [SerializeField] private RoboData roboData;
+   //     [SerializeField] private SkinnedMeshRenderer roboRenderer;
 
         private bool usarCorSecundaria;
 
         public Vector2 LookSensitivity = new Vector2(7.5f, 5.0f);
 
-        [Header("Ataque")]
-        [SerializeField] private float alcanceAtaque = 2.5f;
-        [SerializeField] private float forcaVertical = 5f;
-        [SerializeField] private float distanciaMaximaForca = 2.5f;
-        [SerializeField] private float forcaAtual;
+    //    [Header("Ataque")]
+    //    [SerializeField] private float alcanceAtaque = 2.5f;
+    //    [SerializeField] private float forcaVertical = 5f;
+    //    [SerializeField] private float distanciaMaximaForca = 2.5f;
+     //   [SerializeField] private float forcaAtual;
 
-        [Header("Recarga do Ataque")]
-        [Tooltip("Tempo, em segundos, até o próximo ataque ficar disponível.")]
-        [SerializeField] private float tempoRecargaAtaque = 2f;
+    //    [Header("Recarga do Ataque")]
+    //    [Tooltip("Tempo, em segundos, até o próximo ataque ficar disponível.")]
+    //    [SerializeField] private float tempoRecargaAtaque = 2f;
 
         private float tempoRestanteRecarga;
         private bool ataqueEmRecarga;
@@ -140,7 +140,7 @@ namespace StarterAssets
 
         private void Start()
         {
-            playerID = GetComponent<PlayerIdentifier>();
+          //  playerID = GetComponent<PlayerIdentifier>();
 
             _cinemachineTargetYaw =
                 CinemachineCameraTarget.transform.rotation.eulerAngles.y;
@@ -167,26 +167,27 @@ namespace StarterAssets
             _jumpTimeoutDelta = JumpTimeout;
             _fallTimeoutDelta = FallTimeout;
 
-            AplicarDadosDoRobo();
+        //    AplicarDadosDoRobo();
 
-            if (playerID != null)
+         /*   if (playerID != null)
             {
                 PlayerOM.AttackCooldownChanged(playerID.ID, 1f);
             }
+        */
         }
 
         private void Update()
         {
             _hasAnimator = TryGetComponent(out _animator);
 
-            AtualizarRecargaAtaque();
+           // AtualizarRecargaAtaque();
 
             JumpAndGravity();
             GroundedCheck();
             Move();
         }
 
-        private void AtualizarRecargaAtaque()
+      /*  private void AtualizarRecargaAtaque()
         {
             if (!ataqueEmRecarga || playerID == null)
                 return;
@@ -205,7 +206,7 @@ namespace StarterAssets
                 PlayerOM.AttackCooldownChanged(playerID.ID, 1f);
             }
         }
-
+      */
         private void LateUpdate()
         {
             CameraRotation();
@@ -399,11 +400,9 @@ namespace StarterAssets
 
         private void OnDrawGizmosSelected()
         {
-            Color transparentGreen =
-                new Color(0.0f, 1.0f, 0.0f, 0.35f);
+            Color transparentGreen = new Color(0.0f, 1.0f, 0.0f, 0.35f);
 
-            Color transparentRed =
-                new Color(1.0f, 0.0f, 0.0f, 0.35f);
+            Color transparentRed = new Color(1.0f, 0.0f, 0.0f, 0.35f);
 
             Gizmos.color = Grounded ? transparentGreen : transparentRed;
 
@@ -416,16 +415,9 @@ namespace StarterAssets
             {
                 if (FootstepAudioClips.Length > 0)
                 {
-                    var index = Random.Range(
-                        0,
-                        FootstepAudioClips.Length
-                    );
-
-                    AudioSource.PlayClipAtPoint(
-                        FootstepAudioClips[index],
-                        transform.TransformPoint(_controller.center),
-                        FootstepAudioVolume
-                    );
+                    var index = Random.Range(0, FootstepAudioClips.Length);
+                  
+                    AudioSource.PlayClipAtPoint(FootstepAudioClips[index], transform.TransformPoint(_controller.center), FootstepAudioVolume);
                 }
             }
         }
@@ -434,11 +426,7 @@ namespace StarterAssets
         {
             if (animationEvent.animatorClipInfo.weight > 0.5f)
             {
-                AudioSource.PlayClipAtPoint(
-                    LandingAudioClip,
-                    transform.TransformPoint(_controller.center),
-                    FootstepAudioVolume
-                );
+                AudioSource.PlayClipAtPoint(LandingAudioClip, transform.TransformPoint(_controller.center), FootstepAudioVolume);
             }
         }
 
@@ -447,16 +435,13 @@ namespace StarterAssets
             _cinemachineTargetYaw = targetYaw;
             _cinemachineTargetPitch = 0f;
 
-            CinemachineCameraTarget.transform.rotation =
-                Quaternion.Euler(
-                    _cinemachineTargetPitch,
-                    _cinemachineTargetYaw,
-                    0f
-                );
+            CinemachineCameraTarget.transform.rotation = Quaternion.Euler(_cinemachineTargetPitch, _cinemachineTargetYaw, 0f);
 
             Debug.Log($"Camera Yaw reset to {targetYaw} degrees.");
         }
 
+        
+        /*
         #region Observer do Player em acao
 
         private void OnEnable()
@@ -482,8 +467,9 @@ namespace StarterAssets
         }
 
         #endregion
-
-        public void OnAttack(InputValue value)
+   */
+        
+      /*  public void OnAttack(InputValue value)
         {
             if (!value.isPressed)
                 return;
@@ -493,7 +479,7 @@ namespace StarterAssets
 
             Atacar();
         }
-
+    
         private void Atacar()
         {
             ThirdPersonController[] players = FindObjectsByType<ThirdPersonController>(FindObjectsSortMode.None
@@ -570,8 +556,10 @@ namespace StarterAssets
                 );
             }
         }
-
-        #region Configuração do Robô
+      */
+  
+/*  
+      #region Configuração do Robô
 
         public void ConfigurarRobo(
             RoboData dados,
@@ -624,5 +612,8 @@ namespace StarterAssets
         }
 
         #endregion
+        */
     }
+    
 }
+

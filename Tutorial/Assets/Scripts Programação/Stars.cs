@@ -24,7 +24,7 @@ public class Stars : MonoBehaviour
 
             if (playerID != null)
             {
-                PlayerOM.StarAreCollected(playerID.ID);
+            //    PlayerOM.StarAreCollected(playerID.ID);
                 Destroy(gameObject);
             }
           

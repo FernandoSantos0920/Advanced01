@@ -58,7 +58,7 @@ public class CharacterManager : MonoBehaviour
 
         PlayerIdentifier.Player jogador = jogadorAtual == 1 ? PlayerIdentifier.Player.Player1 : PlayerIdentifier.Player.Player2;
 
-        GameManager.Instance.DefinirRobo(jogador, escolhido);
+    //    GameManager.Instance.DefinirRobo(jogador, escolhido);
 
         Debug.Log($"Jogador {jogadorAtual} escolheu {escolhido.roboName}.");
 

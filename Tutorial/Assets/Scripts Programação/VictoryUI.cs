@@ -13,12 +13,12 @@ public class VictoryUI : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayerOM.PlayerVictory += ShowVictory;
+   //     PlayerOM.PlayerVictory += ShowVictory;
     }
 
     private void OnDisable()
     {
-        PlayerOM.PlayerVictory -= ShowVictory;
+    //    PlayerOM.PlayerVictory -= ShowVictory;
     }
 
     private void ShowVictory(PlayerIdentifier.Player player)

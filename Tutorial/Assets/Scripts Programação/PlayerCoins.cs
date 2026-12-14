@@ -2,54 +2,43 @@ using UnityEngine;
 
 public class PlayerCoins : MonoBehaviour
 {
-    private PlayerIdentifier playerID;
     private int coins;
 
-    private int stars;
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public int Coins => coins;
 
-
-    void Awake()
-    {
-        playerID = GetComponent<PlayerIdentifier>();
-    }
-    
     private void OnEnable()
     {
-         PlayerOM.CollectedCoin += Collectcoins;
-         PlayerOM.CollectedStar += Collectstars;
+        PlayerOM.CoinCollected += CollectCoins;
     }
-    
+
     private void OnDisable()
     {
-         PlayerOM.CollectedCoin -= Collectcoins;
-         PlayerOM.CollectedStar -= Collectstars;
+        PlayerOM.CoinCollected -= CollectCoins;
     }
-    
-    public void Collectcoins(PlayerIdentifier.Player player)
+
+    private void Start()
     {
-            Debug.Log("Peguei uma moeda");
-          
-            if (player != playerID.ID)
-            {
-                return;
-            }
-                
-            coins += 1;
-            PlayerOM.CoinsAreChanged(playerID.ID, coins);
+        PlayerOM.CoinsAreChanged(coins);
     }
-    
-    public void Collectstars(PlayerIdentifier.Player player)
+
+    private void CollectCoins(int valor)
     {
-        Debug.Log("Peguei uma Estrela");
-          
-        if (player != playerID.ID)
-        {
-            return;
-        }
-                
-        stars += 1;
-        PlayerOM.StarsAreChanged(playerID.ID, stars);
+        coins += valor;
+
+        PlayerOM.CoinsAreChanged(coins);
+
+        Debug.Log($"Moedas coletadas: {coins}");
     }
-    
+
+    public void DefinirMoedas(int quantidade)
+    {
+        coins = Mathf.Max(0, quantidade);
+
+        PlayerOM.CoinsAreChanged(coins);
+    }
+
+    public void ResetarMoedas()
+    {
+        DefinirMoedas(0);
+    }
 }

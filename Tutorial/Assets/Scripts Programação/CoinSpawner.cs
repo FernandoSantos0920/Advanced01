@@ -16,12 +16,12 @@ public class CoinSpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        PlayerOM.CollectedCoin += AoColetarMoeda;
+     //   PlayerOM.CollectedCoin += AoColetarMoeda;
     }
 
     private void OnDisable()
     {
-        PlayerOM.CollectedCoin -= AoColetarMoeda;
+      //  PlayerOM.CollectedCoin -= AoColetarMoeda;
     }
 
     private void Start()

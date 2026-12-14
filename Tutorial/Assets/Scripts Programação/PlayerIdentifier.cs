@@ -12,7 +12,7 @@ public class PlayerIdentifier : MonoBehaviour
     public Player ID => id;
     void Start()
     {
-        PlayerOM.RegisterPlayer(id);
+    //    PlayerOM.RegisterPlayer(id);
     }
 
     // Update is called once per frame

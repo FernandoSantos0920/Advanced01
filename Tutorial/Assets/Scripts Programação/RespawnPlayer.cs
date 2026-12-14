@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Unity.Cinemachine;
 
@@ -7,44 +8,45 @@ namespace StarterAssets
     public class RespawnPlayer : MonoBehaviour
     {
         [Tooltip("The Y position threshold at which the player will respawn.")]
-        public float yThreshold = -5f; 
+        public float yThreshold = -5f;
 
         private Vector3 _startingPosition;
-
         private Quaternion _startingRotation;
 
         private CharacterController _characterController;
+        private ThirdPersonController _thirdPersonController;
+        private PlayerCoins _playerCoins;
 
         public CinemachineCamera vCam;
-
-        private ThirdPersonController _thirdPersonController;
         public AudioClip respawnSound;
 
-
         private void Start()
-{
-    // Save the starting position and rotation
-    _startingPosition = transform.position;
-    _startingRotation = transform.rotation;
+        {
+            _startingPosition = transform.position;
+            _startingRotation = transform.rotation;
 
-    // Get the CharacterController reference
-    _characterController = GetComponent<CharacterController>();
-    if (_characterController == null)
-    {
-        Debug.LogError("CharacterController component is required for RespawnPlayer script!");
-    }
+            _characterController = GetComponent<CharacterController>();
+            _thirdPersonController = GetComponent<ThirdPersonController>();
+            _playerCoins = GetComponent<PlayerCoins>();
 
-    // Get ThirdPersonController reference
-    _thirdPersonController = GetComponent<ThirdPersonController>();
-    if (_thirdPersonController == null)
-    {
-        Debug.LogError("ThirdPersonController component is required for RespawnPlayer!");
-    }
-}
+            if (_characterController == null)
+            {
+                Debug.LogError("CharacterController não encontrado!");
+            }
+
+            if (_thirdPersonController == null)
+            {
+                Debug.LogError("ThirdPersonController não encontrado!");
+            }
+
+            if (_playerCoins == null)
+            {
+                Debug.LogError("PlayerCoins não encontrado!");
+            }
+        }
 
         private void Update()
         {
-            // Check if the player's Y position has fallen below the threshold
             if (transform.position.y < yThreshold)
             {
                 Respawn();
@@ -52,74 +54,82 @@ namespace StarterAssets
         }
 
         private void Respawn()
-{
-   
-    RegistrarDerrubada();
-    // Disable the CharacterController so we can manually adjust position
-    if (_characterController != null)
-    {
-        _characterController.enabled = false; // Disable to reset position/rotation correctly
-    }
+        {
+            Vector3 posicaoRespawn = _startingPosition;
 
-    // Reset the player's position and rotation
-    transform.position = _startingPosition;
-    transform.rotation = Quaternion.Euler(0f, 90f, 0f); // Reset player Y rotation to 90 degrees
+            CheckpointManager checkpoint = CheckpointManager.Instance;
 
-    // Reset the CharacterController's vertical velocity to ensure the robot doesn't keep falling
-    if (_characterController != null)
-    {
-        _characterController.enabled = true; // Enable it back after resetting position
-        ResetVerticalVelocity();
-    }
+            if (checkpoint != null && checkpoint.CheckpointAtivado)
+            {
+                posicaoRespawn = checkpoint.PosicaoCheckpoint;
 
-    // Reset the camera's rotation
-    ThirdPersonController thirdPersonController = GetComponent<ThirdPersonController>();
-    if (thirdPersonController != null)
-    {
-        thirdPersonController.ResetCameraRotation(90f); // Reset camera's Y rotation to 90 degrees
-    }
+                if (_playerCoins != null)
+                {
+                    _playerCoins.DefinirMoedas(checkpoint.MoedasNoCheckpoint);
+                }
 
-    AudioSource.PlayClipAtPoint(respawnSound, transform.position);
+                if (CoinManager.Instance != null)
+                {
+                    CoinManager.Instance.RestaurarMoedas(checkpoint.ObterMoedasDoCheckpoint());
+                }
 
-}
+                Debug.Log("Progresso do checkpoint restaurado!");
+            }
+            else
+            {
+                if (_playerCoins != null)
+                {
+                    _playerCoins.ResetarMoedas();
+                }
+
+                if (CoinManager.Instance != null)
+                {
+                    CoinManager.Instance.RestaurarMoedas(new List<string>());
+                }
+
+                Debug.Log("Retornando à posição inicial!");
+            }
+
+            if (_characterController != null)
+            {
+                _characterController.enabled = false;
+            }
+
+            transform.position = posicaoRespawn;
+            transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+
+            if (_characterController != null)
+            {
+                _characterController.enabled = true;
+                ResetVerticalVelocity();
+            }
+
+            if (_thirdPersonController != null)
+            {
+                _thirdPersonController.ResetCameraRotation(90f);
+            }
+
+            if (respawnSound != null)
+            {
+                AudioSource.PlayClipAtPoint(respawnSound, transform.position);
+            }
+        }
 
         private void ResetVerticalVelocity()
         {
-            // Ensures no residual vertical velocity after respawning
-            if (TryGetComponent<ThirdPersonController>(out ThirdPersonController controller))
+            if (TryGetComponent<ThirdPersonController>(
+                out ThirdPersonController controller))
             {
-                // Access the private _verticalVelocity via the public interface, if exposed
-                var verticalVelocityField = typeof(ThirdPersonController).GetField("_verticalVelocity",
-                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var verticalVelocityField =
+                    typeof(ThirdPersonController).GetField(
+                        "_verticalVelocity",
+                        System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Instance
+                    );
 
                 if (verticalVelocityField != null)
                 {
                     verticalVelocityField.SetValue(controller, 0f);
-                }
-            }
-        }
-        
-        private void RegistrarDerrubada()
-        {
-            PlayerIdentifier identificador =
-                GetComponent<PlayerIdentifier>();
-
-            RobotImpulse impulso =
-                GetComponent<RobotImpulse>();
-
-            if (identificador == null || impulso == null)
-            {
-                return;
-            }
-
-            if (impulso.TryGetLastAttacker(
-                    out PlayerIdentifier.Player atacante))
-            {
-                PlayerIdentifier.Player vitima = identificador.ID;
-
-                if (atacante != vitima)
-                {
-                    PlayerOM.PlayerWasKnockedOut(atacante, vitima);
                 }
             }
         }

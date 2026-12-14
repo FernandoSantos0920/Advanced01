@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,32 +9,14 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance;
 
     private PlayerInput playerInput;
-
     private State changeState;
 
-    [Header("Estrelas")]
-    [SerializeField] private int totalStars;
-
-    private int starsCollected;
-    private int Player1Stars;
-    private int Player2Stars;
-
-    private bool gameEnded;
-
-    [Header("Contagem de Derrubadas")]
-    [SerializeField] private int derrubadasParaVencer = 3;
-
-    private int player1Derrubadas;
-    private int player2Derrubadas;
-
-    [Header("Seleção de Robôs")]
-    [SerializeField] private RoboData roboEscolhidoPlayer1;
-    [SerializeField] private RoboData roboEscolhidoPlayer2;
-
-    public RoboData RoboEscolhidoPlayer1 => roboEscolhidoPlayer1;
-    public RoboData RoboEscolhidoPlayer2 => roboEscolhidoPlayer2;
-
-    #region Singleton
+    public enum State
+    {
+        Iniciando,
+        MenuPrincipal,
+        Gameplay
+    }
 
     private void Awake()
     {
@@ -41,7 +24,6 @@ public class GameManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-
             changeState = State.Iniciando;
             Debug.Log(changeState);
         }
@@ -52,8 +34,6 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    #endregion
-
     private void Start()
     {
         StartCoroutine(IniciarDepoisDoBoot());
@@ -62,23 +42,39 @@ public class GameManager : MonoBehaviour
     private IEnumerator IniciarDepoisDoBoot()
     {
         for (int i = 0; i < 5; i++)
-        {
             yield return null;
-        }
 
         SceneManager.LoadScene(1);
     }
 
-    private void Update()
+    private void OnEnable()
     {
-        // Atualizações gerais do jogo, se necessárias.
+        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    public enum State
+    private void OnDisable()
     {
-        Iniciando,
-        MenuPrincipal,
-        Gameplay
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode == LoadSceneMode.Additive)
+            return;
+
+        playerInput = FindFirstObjectByType<PlayerInput>();
+
+        if (scene.name == "Menu")
+        {
+            ChangeState(State.MenuPrincipal);
+
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+        else if (scene.name != "Boot")
+        {
+            ChangeState(State.Gameplay);
+        }
     }
 
     public void ChangeState(State newState)
@@ -106,143 +102,69 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    public void TrocaDeCena(string NomeCena, string NomeCena2)
+    public void TrocaDeCena(string nomeCena, string nomeCena2)
     {
-        SceneManager.LoadScene(NomeCena);
+        SceneManager.LoadScene(nomeCena);
 
-        if (!string.IsNullOrEmpty(NomeCena2))
+        if (!string.IsNullOrEmpty(nomeCena2))
         {
             SceneManager.LoadScene(
-                NomeCena2,
+                nomeCena2,
                 LoadSceneMode.Additive
             );
         }
-
-        if (NomeCena == "Menu")
-        {
-            ChangeState(State.MenuPrincipal);
-        }
-        else if (NomeCena == "GetStarted_Scene")
-        {
-            ChangeState(State.Gameplay);
-        }
     }
 
-    #region Seleção de Robôs
-
-    public void DefinirRobo(
-        PlayerIdentifier.Player jogador,
-        RoboData dados)
+    public void CarregarFase(int indice)
     {
-        if (dados == null)
+        if (indice < 3 || indice >= SceneManager.sceneCountInBuildSettings)
         {
-            Debug.LogWarning(
-                "Não é possível selecionar um RoboData nulo."
-            );
-
+            Debug.LogError("Índice de fase inválido!");
             return;
         }
 
-        if (jogador == PlayerIdentifier.Player.Player1)
-        {
-            roboEscolhidoPlayer1 = dados;
-        }
-        else if (jogador == PlayerIdentifier.Player.Player2)
-        {
-            roboEscolhidoPlayer2 = dados;
-        }
-
-        Debug.Log(
-            $"{jogador} escolheu o robô: {dados.roboName}"
-        );
+        StartCoroutine(CarregarFaseComGUI(indice));
     }
 
-    private void AplicarRobosEscolhidos()
+    private IEnumerator CarregarFaseComGUI(int indice)
     {
-        // Se as escolhas não estiverem completas, não altera os robôs.
-        if (roboEscolhidoPlayer1 == null ||
-            roboEscolhidoPlayer2 == null)
-        {
-            Debug.LogWarning(
-                "As escolhas dos dois jogadores ainda não foram definidas."
-            );
+        SceneManager.LoadScene(indice);
 
+        yield return null;
+
+        if (!SceneManager.GetSceneByName("GUI").isLoaded)
+        {
+            SceneManager.LoadScene(
+                "GUI",
+                LoadSceneMode.Additive
+            );
+        }
+    }
+
+    public void RecarregarFase()
+    {
+        int faseAtual = SceneManager.GetActiveScene().buildIndex;
+        CarregarFase(faseAtual);
+    }
+
+    public void CarregarProximaFase()
+    {
+        int proximaFase =
+            SceneManager.GetActiveScene().buildIndex + 1;
+
+        if (proximaFase >= SceneManager.sceneCountInBuildSettings)
+        {
+            Debug.Log("Não existem mais fases!");
             return;
         }
 
-        // Verifica se os dois selecionaram o mesmo asset RoboData.
-        bool mesmoRobo =
-            roboEscolhidoPlayer1 == roboEscolhidoPlayer2;
-
-        StarterAssets.ThirdPersonController[] jogadores =
-            FindObjectsByType<StarterAssets.ThirdPersonController>(
-                FindObjectsSortMode.None
-            );
-
-        foreach (StarterAssets.ThirdPersonController jogador in jogadores)
-        {
-            PlayerIdentifier identificador =
-                jogador.GetComponent<PlayerIdentifier>();
-
-            if (identificador == null)
-            {
-                Debug.LogWarning(
-                    $"{jogador.name} não possui PlayerIdentifier."
-                );
-
-                continue;
-            }
-
-            if (identificador.ID == PlayerIdentifier.Player.Player1)
-            {
-                jogador.ConfigurarRobo(roboEscolhidoPlayer1, false);
-            }
-            else if (identificador.ID == PlayerIdentifier.Player.Player2)
-            {
-                jogador.ConfigurarRobo(roboEscolhidoPlayer2, mesmoRobo);
-            }
-        }
-
-        if (mesmoRobo)
-        {
-            Debug.Log("Os dois jogadores escolheram o mesmo robô. " +
-                      "O Jogador 2 usará a cor secundária.");
-        }
+        CarregarFase(proximaFase);
     }
 
-    #endregion
-
-    #region InputPlayer
-
-    private void OnEnable()
+    public void CarregarMenu()
     {
-        SceneManager.sceneLoaded += OnSceneLoaded;
-
-        PlayerOM.ChangeStars += OnStarsChanged;
-        PlayerOM.PlayerKnockedOut += OnPlayerKnockedOut;
-    }
-
-    private void OnDisable()
-    {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-
-        PlayerOM.ChangeStars -= OnStarsChanged;
-        PlayerOM.PlayerKnockedOut -= OnPlayerKnockedOut;
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        playerInput = FindFirstObjectByType<PlayerInput>();
-
-        totalStars = FindObjectsByType<Stars>(
-            FindObjectsSortMode.None
-        ).Length;
-
-        // Aplica as escolhas somente quando a gameplay é carregada.
-        if (scene.name == "GetStarted_Scene")
-        {
-            AplicarRobosEscolhidos();
-        }
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Menu");
     }
 
     public void DesativarInput()
@@ -256,124 +178,4 @@ public class GameManager : MonoBehaviour
         if (playerInput != null)
             playerInput.ActivateInput();
     }
-
-    #endregion
-
-    #region Estrelas
-
-    private void OnStarsChanged(
-        PlayerIdentifier.Player player,
-        int quantidade)
-    {
-        if (gameEnded)
-            return;
-
-        if (player == PlayerIdentifier.Player.Player1)
-        {
-            Player1Stars = quantidade;
-        }
-        else if (player == PlayerIdentifier.Player.Player2)
-        {
-            Player2Stars = quantidade;
-        }
-
-        starsCollected += 1;
-
-        if (starsCollected < totalStars)
-            return;
-
-        MatchEnded();
-    }
-
-    private void MatchEnded()
-    {
-        gameEnded = true;
-
-        if (Player1Stars > Player2Stars)
-        {
-            PlayerOM.PlayerWinned(
-                PlayerIdentifier.Player.Player1
-            );
-        }
-        else if (Player2Stars > Player1Stars)
-        {
-            PlayerOM.PlayerWinned(
-                PlayerIdentifier.Player.Player2
-            );
-        }
-    }
-
-    #endregion
-
-    #region Derrubadas
-
-    private void OnPlayerKnockedOut(
-        PlayerIdentifier.Player attacker,
-        PlayerIdentifier.Player victim)
-    {
-        if (gameEnded)
-            return;
-
-        if (attacker == victim)
-            return;
-
-        if (attacker == PlayerIdentifier.Player.Player1)
-        {
-            player1Derrubadas++;
-
-            PlayerOM.KnockoutsAreChanged(
-                PlayerIdentifier.Player.Player1,
-                player1Derrubadas
-            );
-
-            Debug.Log(
-                $"Player 1: {player1Derrubadas} derrubadas"
-            );
-        }
-        else if (attacker == PlayerIdentifier.Player.Player2)
-        {
-            player2Derrubadas++;
-
-            PlayerOM.KnockoutsAreChanged(
-                PlayerIdentifier.Player.Player2,
-                player2Derrubadas
-            );
-
-            Debug.Log(
-                $"Player 2: {player2Derrubadas} derrubadas"
-            );
-        }
-        else
-        {
-            return;
-        }
-
-        if (player1Derrubadas >= derrubadasParaVencer)
-        {
-            MatchEndedByKnockouts(
-                PlayerIdentifier.Player.Player1
-            );
-        }
-        else if (player2Derrubadas >= derrubadasParaVencer)
-        {
-            MatchEndedByKnockouts(
-                PlayerIdentifier.Player.Player2
-            );
-        }
-    }
-
-    private void MatchEndedByKnockouts(
-        PlayerIdentifier.Player vencedor)
-    {
-        if (gameEnded)
-            return;
-
-        gameEnded = true;
-
-        PlayerOM.PlayerWinned(vencedor);
-
-        Debug.Log($"{vencedor} venceu por derrubadas!");
-    }
-
-    #endregion
 }
