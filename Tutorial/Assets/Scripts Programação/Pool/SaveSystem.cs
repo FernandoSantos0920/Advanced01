@@ -16,7 +16,7 @@ public class SaveSystem : MonoBehaviour
     private List<SaveData> saveDatas = new List<SaveData>();
 
     private const int TotalSlots = 2;
-    private const int PrimeiraFase = 3;
+    private const int PrimeiraFase = 5;
 
     private void Awake()
     {
@@ -117,9 +117,39 @@ public class SaveSystem : MonoBehaviour
         SetSaveData(dados, slot);
         SaveDataInFile(slot);
 
+        // Replicar o salvamento manual para o autosave
+        if (slot == 1)
+        {
+            SaveData copia = JsonUtility.FromJson<SaveData>(
+                JsonUtility.ToJson(dados)
+            );
+
+            SetSaveData(copia, 0);
+            SaveDataInFile(0);
+        }
+
         Debug.Log($"Progresso salvo manualmente no slot {slot}!");
 
         return true;
+    }
+
+    public void SalvarTransicaoDeFase(int proximaFase)
+    {
+        SaveData dados = new SaveData();
+
+        dados.currentLevel = proximaFase;
+        dados.coinsAtCurrentLevel = 0;
+
+        dados.hasPlayerPosition = false;
+        dados.hasCheckpoint = false;
+
+        dados.collectedCoins = new List<string>();
+        dados.checkpointCollectedCoins = new List<string>();
+
+        SetSaveData(dados, 0);
+        SaveDataInFile(0);
+
+        Debug.Log($"Autosave da próxima fase: {proximaFase}");
     }
 
     public bool CarregarJogo(int slot = 0)

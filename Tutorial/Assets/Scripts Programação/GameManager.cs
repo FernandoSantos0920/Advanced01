@@ -117,7 +117,7 @@ public class GameManager : MonoBehaviour
 
     public void CarregarFase(int indice)
     {
-        if (indice < 3 || indice >= SceneManager.sceneCountInBuildSettings)
+        if (indice < 5 || indice >= SceneManager.sceneCountInBuildSettings)
         {
             Debug.LogError("Índice de fase inválido!");
             return;
@@ -156,6 +156,11 @@ public class GameManager : MonoBehaviour
         {
             Debug.Log("Não existem mais fases!");
             return;
+        }
+
+        if (SaveSystem.Instance != null)
+        {
+            SaveSystem.Instance.SalvarTransicaoDeFase(proximaFase);
         }
 
         CarregarFase(proximaFase);
