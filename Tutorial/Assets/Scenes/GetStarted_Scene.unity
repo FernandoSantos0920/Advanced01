@@ -524,7 +524,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7049471551059430694, guid: efc381777b6613143b8f46626fb55c87, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -14.04
+      value: 8.09
       objectReference: {fileID: 0}
     - target: {fileID: 7049471551059430694, guid: efc381777b6613143b8f46626fb55c87, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2236,7 +2236,7 @@ GameObject:
   - component: {fileID: 1047491705}
   - component: {fileID: 1047491704}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: VictoryZone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3378,6 +3378,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI
   panelNewGame: {fileID: 0}
   textnoProgress: {fileID: 0}
+  buttonContinue: {fileID: 0}
 --- !u!114 &1621485140
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3580,7 +3581,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7049471551059430694, guid: a2b774b0aa3856d4b99184adf001b800, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -14.13
+      value: 8.000001
       objectReference: {fileID: 0}
     - target: {fileID: 7049471551059430694, guid: a2b774b0aa3856d4b99184adf001b800, type: 3}
       propertyPath: m_LocalRotation.w

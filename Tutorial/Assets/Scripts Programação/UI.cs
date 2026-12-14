@@ -5,7 +5,20 @@ public class UI : MonoBehaviour
 {
     [SerializeField] private GameObject panelNewGame;
     [SerializeField] private GameObject textnoProgress;
+    [SerializeField] private GameObject buttonContinue;
 
+
+    private void Start()
+    {
+        if (SaveSystem.Instance == null)
+        {
+            Debug.LogError("SaveSystem não encontrado!");
+            return;
+        }
+
+        buttonContinue.SetActive(SaveSystem.Instance.SaveExists(0));
+    }
+    
     public void Play()
     {
         if (SaveSystem.Instance == null)

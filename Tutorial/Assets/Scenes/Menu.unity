@@ -155,7 +155,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 202.99998, y: 19}
+  m_AnchoredPosition: {x: -3, y: -93.99998}
   m_SizeDelta: {x: 610.8, y: 114.523}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &24820568
@@ -286,6 +286,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI
   panelNewGame: {fileID: 1331263693}
   textnoProgress: {fileID: 327612708}
+  buttonContinue: {fileID: 1461986420}
 --- !u!114 &130210618
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1498,7 +1499,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 208.99998, y: -148.188}
+  m_AnchoredPosition: {x: -4, y: -261.188}
   m_SizeDelta: {x: 610.8, y: 114.523}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1185640523
@@ -1631,7 +1632,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 203, y: 184}
+  m_AnchoredPosition: {x: -3, y: 71}
   m_SizeDelta: {x: 610.8, y: 114.523}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1223530107
@@ -1969,7 +1970,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -495.526, y: 19}
+  m_AnchoredPosition: {x: -8, y: 241.00003}
   m_SizeDelta: {x: 649.851, y: 114.523}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1461986422
@@ -2123,7 +2124,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Load Game Manual '
+  m_text: 'Continue
+
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2340,7 +2343,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Load Game
+  m_text: Carregar Game
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
