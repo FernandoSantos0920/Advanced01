@@ -28,58 +28,73 @@ public class CheckpointManager : MonoBehaviour
         Instance = this;
     }
 
-    private IEnumerator Start()
+   private IEnumerator Start()
+{
+    yield return null;
+
+    if (SaveSystem.Instance == null)
+        yield break;
+
+
+    int slot = SaveSystem.Instance.SlotCarregamento;
+   
+    SaveData dados = SaveSystem.Instance.GetSaveData(slot);
+
+    if (dados == null)
+        yield break;
+
+    int faseAtual = SceneManager.GetActiveScene().buildIndex;
+
+    bool carregandoCheckpoint = slot == 0 && dados.hasCheckpoint && dados.checkpointLevel == faseAtual;
+       
+
+    if (!carregandoCheckpoint && dados.currentLevel != faseAtual)
+        yield break;
+
+    if (dados.hasCheckpoint)
     {
-        yield return null;
+        checkpointAtivado = true;
 
-        if (SaveSystem.Instance == null)
-            yield break;
+        posicaoCheckpoint = new Vector3(
+            dados.checkpointX,
+            dados.checkpointY,
+            dados.checkpointZ
+        );
 
-        SaveData dados = SaveSystem.Instance.GetSaveData(0);
+        moedasNoCheckpoint = dados.coinsAtCheckpoint;
 
-        if (dados == null)
-            yield break;
+        moedasColetadasNoCheckpoint =
+            dados.checkpointCollectedCoins != null
+            ? new List<string>(dados.checkpointCollectedCoins)
+            : new List<string>();
+    }
 
-        int faseAtual = SceneManager.GetActiveScene().buildIndex;
+    PlayerCoins playerCoins = FindFirstObjectByType<PlayerCoins>();
 
-        if (dados.currentLevel != faseAtual)
-            yield break;
+    if (playerCoins == null)
+        yield break;
 
-        if (dados.hasCheckpoint)
-        {
-            checkpointAtivado = true;
+    int moedasRestauradas;
+    List<string> moedasRestauradasIDs;
+    Vector3 posicaoRestaurada = Vector3.zero;
+    bool restaurarPosicao = false;
 
-            posicaoCheckpoint = new Vector3(
-                dados.checkpointX,
-                dados.checkpointY,
-                dados.checkpointZ
-            );
+    if (carregandoCheckpoint)
+    {
+        moedasRestauradas = dados.coinsAtCheckpoint;
 
-            moedasNoCheckpoint = dados.coinsAtCheckpoint;
+        moedasRestauradasIDs =
+            dados.checkpointCollectedCoins ?? new List<string>();
 
-            moedasColetadasNoCheckpoint =
-                dados.checkpointCollectedCoins != null
-                ? new List<string>(dados.checkpointCollectedCoins)
-                : new List<string>();
-        }
+        posicaoRestaurada = posicaoCheckpoint;
+        restaurarPosicao = true;
+    }
+    else
+    {
+        moedasRestauradas = dados.coinsAtCurrentLevel;
 
-        PlayerCoins playerCoins = FindFirstObjectByType<PlayerCoins>();
-
-        if (playerCoins == null)
-            yield break;
-
-        int moedasRestauradas = dados.coinsAtCurrentLevel;
-
-        playerCoins.DefinirMoedas(moedasRestauradas);
-
-        if (CoinManager.Instance != null)
-        {
-            CoinManager.Instance.RestaurarMoedas(
-                dados.collectedCoins ?? new List<string>()
-            );
-        }
-
-        Vector3 posicaoRestaurada;
+        moedasRestauradasIDs =
+            dados.collectedCoins ?? new List<string>();
 
         if (dados.hasPlayerPosition)
         {
@@ -88,16 +103,22 @@ public class CheckpointManager : MonoBehaviour
                 dados.playerY,
                 dados.playerZ
             );
-        }
-        else if (dados.hasCheckpoint)
-        {
-            posicaoRestaurada = posicaoCheckpoint;
-        }
-        else
-        {
-            yield break;
-        }
 
+            restaurarPosicao = true;
+        }
+    }
+
+    playerCoins.DefinirMoedas(moedasRestauradas);
+
+    if (CoinManager.Instance != null)
+    {
+        CoinManager.Instance.RestaurarMoedas(
+            moedasRestauradasIDs
+        );
+    }
+
+    if (restaurarPosicao)
+    {
         CharacterController controller =
             playerCoins.GetComponent<CharacterController>();
 
@@ -108,12 +129,12 @@ public class CheckpointManager : MonoBehaviour
 
         if (controller != null)
             controller.enabled = true;
-
-        Debug.Log("Progresso restaurado!");
-        Debug.Log($"Moedas restauradas: {moedasRestauradas}");
-        Debug.Log($"Posição restaurada: {posicaoRestaurada}");
     }
 
+    Debug.Log("Progresso restaurado!");
+    Debug.Log($"Moedas restauradas: {moedasRestauradas}");
+    Debug.Log($"Posição restaurada: {posicaoRestaurada}");
+}
     public void AtivarCheckpoint(Vector3 posicao)
     {
         checkpointAtivado = true;
@@ -154,7 +175,8 @@ public class CheckpointManager : MonoBehaviour
         dados.coinsAtCurrentLevel = moedasNoCheckpoint;
 
         dados.hasPlayerPosition = true;
-
+        dados.checkpointLevel = SceneManager.GetActiveScene().buildIndex;
+        
         dados.playerX = posicaoCheckpoint.x;
         dados.playerY = posicaoCheckpoint.y;
         dados.playerZ = posicaoCheckpoint.z;

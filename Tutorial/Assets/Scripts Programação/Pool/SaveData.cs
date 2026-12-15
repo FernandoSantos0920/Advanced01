@@ -15,7 +15,8 @@ public class SaveData
     public float playerZ;
 
     public bool hasCheckpoint;
-
+    public int checkpointLevel;
+    
     public float checkpointX;
     public float checkpointY;
     public float checkpointZ;

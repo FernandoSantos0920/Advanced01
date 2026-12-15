@@ -3203,7 +3203,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1621485139}
         m_TargetAssemblyTypeName: UI, Assembly-CSharp
-        m_MethodName: Continue
+        m_MethodName: LoadPause
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -3378,6 +3378,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI
   panelNewGame: {fileID: 0}
   textnoProgress: {fileID: 0}
+  buttonContinue: {fileID: 0}
 --- !u!114 &1621485140
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3736,7 +3737,7 @@ Transform:
   m_GameObject: {fileID: 1804511771}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.35, y: 6.02, z: -7.3954}
+  m_LocalPosition: {x: -9, y: 6.02, z: -7.3954}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

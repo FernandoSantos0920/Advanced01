@@ -108,14 +108,8 @@ public class UI : MonoBehaviour
             Debug.LogError("SaveSystem não encontrado!");
             return;
         }
-
-        if (!SaveSystem.Instance.SaveExists(1))
-        {
-            textnoProgress.SetActive(true);
-            return;
-        }
-
-        SaveSystem.Instance.CarregarJogo(1);
+        
+        SaveSystem.Instance.CarregarCheckpoint();
     }
 
     public void BackToMenu()

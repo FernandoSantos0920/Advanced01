@@ -18,6 +18,9 @@ public class SaveSystem : MonoBehaviour
     private const int TotalSlots = 2;
     private const int PrimeiraFase = 5;
 
+    
+    public int slotCarregamento = 0;
+    public int SlotCarregamento => slotCarregamento;
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -100,6 +103,8 @@ public class SaveSystem : MonoBehaviour
         if (checkpoint != null && checkpoint.CheckpointAtivado)
         {
             dados.hasCheckpoint = true;
+            
+            dados.checkpointLevel = SceneManager.GetActiveScene().buildIndex;
 
             Vector3 posicaoCheckpoint = checkpoint.PosicaoCheckpoint;
 
@@ -117,7 +122,7 @@ public class SaveSystem : MonoBehaviour
         SetSaveData(dados, slot);
         SaveDataInFile(slot);
 
-        // Replicar o salvamento manual para o autosave
+      /*  // Replicar o salvamento manual para o autosave
         if (slot == 1)
         {
             SaveData copia = JsonUtility.FromJson<SaveData>(
@@ -127,7 +132,7 @@ public class SaveSystem : MonoBehaviour
             SetSaveData(copia, 0);
             SaveDataInFile(0);
         }
-
+    */
         Debug.Log($"Progresso salvo manualmente no slot {slot}!");
 
         return true;
@@ -135,16 +140,34 @@ public class SaveSystem : MonoBehaviour
 
     public void SalvarTransicaoDeFase(int proximaFase)
     {
+        SaveData dadosAnteriores = GetSaveData(0);
+
         SaveData dados = new SaveData();
 
         dados.currentLevel = proximaFase;
         dados.coinsAtCurrentLevel = 0;
-
         dados.hasPlayerPosition = false;
-        dados.hasCheckpoint = false;
 
         dados.collectedCoins = new List<string>();
-        dados.checkpointCollectedCoins = new List<string>();
+
+        // Preserva o último checkpoint
+        if (dadosAnteriores != null && dadosAnteriores.hasCheckpoint)
+        {
+            dados.hasCheckpoint = true;
+
+            dados.checkpointLevel = dadosAnteriores.checkpointLevel;
+
+            dados.checkpointX = dadosAnteriores.checkpointX;
+            dados.checkpointY = dadosAnteriores.checkpointY;
+            dados.checkpointZ = dadosAnteriores.checkpointZ;
+
+            dados.coinsAtCheckpoint = dadosAnteriores.coinsAtCheckpoint;
+
+            dados.checkpointCollectedCoins =
+                dadosAnteriores.checkpointCollectedCoins != null
+                    ? new List<string>(dadosAnteriores.checkpointCollectedCoins)
+                    : new List<string>();
+        }
 
         SetSaveData(dados, 0);
         SaveDataInFile(0);
@@ -152,6 +175,42 @@ public class SaveSystem : MonoBehaviour
         Debug.Log($"Autosave da próxima fase: {proximaFase}");
     }
 
+    public bool CarregarCheckpoint()
+    {
+        if (!LoadDataInFile(0))
+            return false;
+
+        SaveData dados = GetSaveData(0);
+
+        if (dados == null || !dados.hasCheckpoint)
+        {
+            Debug.LogWarning("Nenhum checkpoint encontrado!");
+            return false;
+        }
+
+        if (dados.checkpointLevel < PrimeiraFase ||
+            dados.checkpointLevel >= SceneManager.sceneCountInBuildSettings)
+        {
+            Debug.LogError("Fase do checkpoint inválida!");
+            return false;
+        }
+
+        if (GameManager.Instance == null)
+        {
+            Debug.LogError("GameManager não encontrado!");
+            return false;
+        }
+
+        slotCarregamento = 0;
+        GameManager.Instance.CarregarFase(dados.checkpointLevel);
+
+        Debug.Log($"Carregando checkpoint da fase {dados.checkpointLevel}");
+
+        return true;
+    }
+    
+    
+    
     public bool CarregarJogo(int slot = 0)
     {
         if (!LoadDataInFile(slot))
@@ -178,7 +237,11 @@ public class SaveSystem : MonoBehaviour
             return false;
         }
 
-        if (slot == 1)
+
+        slotCarregamento = slot;
+        GameManager.Instance.CarregarFase(dados.currentLevel);
+        
+        /* if (slot == 1)
         {
             SaveData copia = JsonUtility.FromJson<SaveData>(
                 JsonUtility.ToJson(dados)
@@ -187,7 +250,7 @@ public class SaveSystem : MonoBehaviour
             SetSaveData(copia, 0);
             SaveDataInFile(0);
         }
-
+  */
         GameManager.Instance.CarregarFase(dados.currentLevel);
 
         Debug.Log($"Carregando fase {dados.currentLevel} do slot {slot}!");
